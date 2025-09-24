@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  trashdetect:
+    build: .
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./models:/app/models
+      - ./checkpoints:/app/checkpoints
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_HOME=/app/data/cache
+    command: ["python", "app.py", "--port", "7860"]
+    restart: unless-stopped
+    
+  # Optional: Add a training service
+  training:
+    build: .
+    volumes:
+      - ./models:/app/models
+      - ./checkpoints:/app/checkpoints
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_HOME=/app/data/cache
+    command: ["python", "train.py"]
+    profiles:
+      - training
+    restart: "no"
